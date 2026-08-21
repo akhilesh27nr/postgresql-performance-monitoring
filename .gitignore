@@ -1,0 +1,49 @@
+# =============================================================================
+# .gitignore — PostgreSQL Database Performance & Monitoring System
+# =============================================================================
+
+# ─── Environment Variables ───────────────────────────────────────────────────
+# NEVER commit .env — it contains real database passwords
+.env
+
+# ─── Backup Files ─────────────────────────────────────────────────────────────
+# Backup dumps can be very large; store externally or in object storage
+backups/*.dump
+backups/*.sql.gz
+backups/*.tar
+
+# ─── Java / Maven Build Artifacts ────────────────────────────────────────────
+target/
+*.class
+*.jar
+*.war
+
+# ─── IDE Files ────────────────────────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# ─── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ─── Generated Reports (keep templates, ignore auto-generated outputs) ────────
+monitoring/sample_reports/*.txt
+monitoring/sample_reports/*.json
+benchmarks/before/*.txt
+benchmarks/after/*.txt
+benchmarks/dba_report_*.txt
+
+# ─── OS ───────────────────────────────────────────────────────────────────────
+Thumbs.db
+
+# ─── Python / AI Engine ───────────────────────────────────────────────────────
+python_engine/venv/
+python_engine/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+query_advisor/*.txt

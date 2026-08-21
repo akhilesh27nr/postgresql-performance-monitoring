@@ -1,0 +1,67 @@
+
+# =============================================================================
+# PostgreSQL Database Performance & Monitoring System
+# Docker Compose Configuration
+# =============================================================================
+# Starts a production-oriented PostgreSQL 16 container with:
+#   - Persistent named volume
+#   - Health check using pg_isready
+#   - Automatic restart
+#   - Credentials loaded from .env (never hard-coded)
+#   - SQL init scripts auto-executed on first start
+#   - pg_stat_statements enabled for query analysis
+# =============================================================================
+
+services:
+  postgres:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pg_perf_monitor
+    restart: unless-stopped
+
+    # Load credentials from .env file (copy .env.example → .env and fill in values)
+    env_file:
+      - .env
+
+    environment:
+      POSTGRES_DB:       ${POSTGRES_DB:-ecommerce_db}
+      POSTGRES_USER:     ${POSTGRES_USER:-pgadmin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+
+    volumes:
+      # Persistent database storage — survives container restarts
+      - pgdata:/var/lib/postgresql/data
+
+      # SQL initialization scripts — executed in lexicographic order on first start
+      # Only runs when the volume is fresh (new container / volume deleted)
+      - ./sql/init:/docker-entrypoint-initdb.d:ro
+
+      # Mount custom PostgreSQL config
+      - ./postgresql.conf:/etc/postgresql/postgresql.conf:ro
+
+    # Override CMD to use our custom postgresql.conf
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+
+    # Health check: pg_isready polls until PostgreSQL is accepting connections
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pgadmin} -d ${POSTGRES_DB:-ecommerce_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    # Resource limits — appropriate for development/demo; tune for production
+    # Uncomment and adjust based on available RAM/CPU
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 2g
+
+volumes:
+  pgdata:
+    name: pg_perf_monitor_data
+    # To reset the database completely:  docker volume rm pg_perf_monitor_data
